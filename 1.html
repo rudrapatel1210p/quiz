@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizMind – HTML & CSS Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#07080f;--surface:#0f1120;--card:#161929;--border:#232640;
+  --accent:#4f6ef7;--accent2:#7c3aed;--gold:#f4b942;
+  --green:#22c55e;--red:#f43f5e;--text:#e8eaf6;--muted:#6b7280;
+  --font-head:'Syne',sans-serif;--font-mono:'DM Mono',monospace;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--font-head);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(79,110,247,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(79,110,247,0.04) 1px,transparent 1px);background-size:40px 40px;z-index:0;pointer-events:none;}
+body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(79,110,247,0.10),transparent 70%);z-index:0;pointer-events:none;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 36px;height:62px;background:rgba(7,8,15,0.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);}
+.nav-logo{font-size:1.25rem;font-weight:800;letter-spacing:-.02em;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.nav-links{display:flex;gap:6px;}
+.nav-link{padding:6px 15px;border-radius:7px;font-size:.82rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);cursor:pointer;border:none;background:none;transition:color .2s,background .2s;font-family:var(--font-head);}
+.nav-link:hover,.nav-link.active{color:var(--text);background:var(--border);}
+
+/* PAGES */
+.page{position:relative;z-index:1;min-height:100vh;padding-top:62px;display:none;}
+.page.active{display:block;}
+
+/* HOME */
+#page-home{display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 24px 60px;}
+#page-home.active{display:flex;}
+.home-badge{display:inline-block;padding:5px 16px;border-radius:999px;background:rgba(79,110,247,0.1);border:1px solid rgba(79,110,247,0.28);font-size:.73rem;font-family:var(--font-mono);color:var(--accent);letter-spacing:.1em;text-transform:uppercase;margin-bottom:26px;}
+.home-title{font-size:clamp(2.6rem,7vw,5rem);font-weight:800;line-height:1.06;letter-spacing:-.04em;margin-bottom:18px;}
+.home-title span{background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 55%,var(--gold) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.home-sub{font-size:1rem;color:var(--muted);max-width:500px;line-height:1.7;margin-bottom:44px;font-family:var(--font-mono);font-weight:300;}
+.home-stats{display:flex;gap:28px;justify-content:center;margin-bottom:48px;flex-wrap:wrap;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 28px;text-align:center;}
+.stat-num{font-size:1.9rem;font-weight:800;color:var(--accent);}
+.stat-label{font-size:.75rem;color:var(--muted);font-family:var(--font-mono);margin-top:3px;}
+.btn-start{padding:15px 44px;font-size:1rem;font-weight:700;font-family:var(--font-head);letter-spacing:.03em;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:12px;cursor:pointer;box-shadow:0 0 28px rgba(79,110,247,0.32);transition:transform .2s,box-shadow .2s;position:relative;overflow:hidden;}
+.btn-start:hover{transform:translateY(-2px);box-shadow:0 0 44px rgba(79,110,247,0.5);}
+.home-features{display:flex;gap:12px;margin-top:48px;flex-wrap:wrap;justify-content:center;max-width:720px;}
+.feat-chip{display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:9px;background:var(--card);border:1px solid var(--border);font-size:.8rem;font-family:var(--font-mono);color:var(--muted);}
+
+/* QUIZ */
+#page-quiz{padding:78px 24px 44px;max-width:740px;margin:0 auto;}
+#page-quiz.active{display:block;}
+.quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:10px;}
+.quiz-title{font-size:1.3rem;font-weight:800;}
+.quiz-progress-wrap{flex:1;max-width:280px;min-width:160px;}
+.quiz-progress-label{display:flex;justify-content:space-between;font-size:.72rem;font-family:var(--font-mono);color:var(--muted);margin-bottom:5px;}
+.progress-bar{height:5px;background:var(--border);border-radius:999px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:999px;transition:width .4s cubic-bezier(.4,0,.2,1);}
+.question-counter{font-family:var(--font-mono);font-size:.78rem;color:var(--muted);background:var(--card);border:1px solid var(--border);padding:5px 13px;border-radius:999px;}
+
+.slider-outer{overflow:hidden;border-radius:18px;border:1px solid var(--border);background:var(--card);margin-bottom:20px;}
+.slider-track{display:flex;transition:transform .42s cubic-bezier(.4,0,.2,1);}
+.question-slide{min-width:100%;padding:32px 32px 24px;}
+.q-number{font-size:.7rem;font-family:var(--font-mono);color:var(--accent);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;}
+.q-text{font-size:1.1rem;font-weight:700;line-height:1.55;margin-bottom:24px;letter-spacing:-.01em;}
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+@media(max-width:540px){.options-grid{grid-template-columns:1fr;}.question-slide{padding:22px 18px 18px;}}
+.option-btn{display:flex;align-items:center;gap:10px;padding:13px 16px;border-radius:11px;background:var(--surface);border:1.5px solid var(--border);color:var(--text);font-size:.86rem;font-family:var(--font-head);font-weight:600;cursor:pointer;text-align:left;transition:border-color .18s,background .18s,transform .12s;}
+.option-btn:hover:not(:disabled){border-color:var(--accent);background:rgba(79,110,247,0.07);transform:translateY(-1px);}
+.option-btn.selected{border-color:var(--accent);background:rgba(79,110,247,0.14);color:var(--accent);}
+.option-btn.correct{border-color:var(--green);background:rgba(34,197,94,0.11);color:var(--green);}
+.option-btn.wrong{border-color:var(--red);background:rgba(244,63,94,0.11);color:var(--red);}
+.option-label{width:24px;height:24px;border-radius:6px;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;flex-shrink:0;font-family:var(--font-mono);transition:background .18s,color .18s;}
+.option-btn.selected .option-label{background:var(--accent);color:#fff;}
+.option-btn.correct .option-label{background:var(--green);color:#fff;}
+.option-btn.wrong .option-label{background:var(--red);color:#fff;}
+
+.answer-box{margin-top:14px;padding:14px 18px;border-radius:11px;background:rgba(244,185,66,0.07);border:1px solid rgba(244,185,66,0.22);font-size:.85rem;font-family:var(--font-mono);color:var(--gold);display:none;line-height:1.6;}
+.answer-box.visible{display:block;}
+
+.dots-nav{display:flex;gap:6px;justify-content:center;margin-bottom:16px;}
+.dot{width:26px;height:6px;border-radius:999px;background:var(--border);cursor:pointer;transition:background .2s,width .2s;}
+.dot.active{width:38px;background:var(--accent);}
+.dot.answered{background:var(--accent2);}
+.dot.correct-dot{background:var(--green);}
+.dot.wrong-dot{background:var(--red);}
+
+.quiz-controls{display:flex;flex-wrap:wrap;gap:9px;align-items:center;justify-content:space-between;}
+.ctrl-left,.ctrl-right{display:flex;gap:9px;flex-wrap:wrap;}
+
+/* BUTTONS */
+.btn{padding:10px 20px;border-radius:9px;font-size:.83rem;font-weight:700;font-family:var(--font-head);letter-spacing:.03em;border:1.5px solid transparent;cursor:pointer;transition:all .16s;display:inline-flex;align-items:center;gap:6px;}
+.btn:active{transform:scale(.97);}
+.btn:disabled{opacity:.4;cursor:default;}
+.btn-outline{background:transparent;border-color:var(--border);color:var(--muted);}
+.btn-outline:hover:not(:disabled){border-color:var(--accent);color:var(--accent);}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:0 0 14px rgba(79,110,247,0.28);}
+.btn-primary:hover:not(:disabled){box-shadow:0 0 26px rgba(79,110,247,0.46);transform:translateY(-1px);}
+.btn-gold{background:rgba(244,185,66,0.09);border-color:rgba(244,185,66,0.28);color:var(--gold);}
+.btn-gold:hover:not(:disabled){background:rgba(244,185,66,0.16);border-color:var(--gold);}
+.btn-green{background:rgba(34,197,94,0.09);border-color:rgba(34,197,94,0.28);color:var(--green);}
+.btn-green:hover:not(:disabled){background:rgba(34,197,94,0.18);}
+
+/* RESULTS */
+#page-results{padding:90px 24px 60px;max-width:680px;margin:0 auto;display:none;flex-direction:column;align-items:center;text-align:center;}
+#page-results.active{display:flex;}
+.results-title{font-size:2rem;font-weight:800;letter-spacing:-.03em;margin-bottom:7px;}
+.results-sub{font-size:.92rem;color:var(--muted);font-family:var(--font-mono);margin-bottom:36px;}
+.score-ring-wrap{position:relative;width:170px;height:170px;margin-bottom:32px;}
+.score-ring{width:170px;height:170px;transform:rotate(-90deg);}
+.ring-bg{fill:none;stroke:var(--border);stroke-width:14;}
+.ring-fill{fill:none;stroke-width:14;stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1);}
+.ring-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ring-score{font-size:2.4rem;font-weight:800;line-height:1;}
+.ring-label{font-size:.68rem;font-family:var(--font-mono);color:var(--muted);margin-top:3px;}
+.result-grade{font-size:1.35rem;font-weight:800;margin-bottom:5px;}
+.result-msg{font-size:.88rem;font-family:var(--font-mono);color:var(--muted);margin-bottom:32px;line-height:1.6;max-width:440px;}
+.result-breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;width:100%;margin-bottom:32px;}
+.breakdown-card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:18px 10px;}
+.breakdown-num{font-size:1.85rem;font-weight:800;margin-bottom:3px;}
+.breakdown-label{font-size:.7rem;font-family:var(--font-mono);color:var(--muted);}
+.review-list{width:100%;text-align:left;margin-bottom:28px;}
+.review-item{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:18px 20px;margin-bottom:9px;}
+.review-q{font-size:.86rem;font-weight:700;margin-bottom:9px;line-height:1.5;}
+.review-row{display:flex;align-items:center;gap:8px;font-size:.78rem;font-family:var(--font-mono);margin-bottom:3px;flex-wrap:wrap;}
+.badge{padding:2px 8px;border-radius:5px;font-size:.7rem;font-weight:700;}
+.badge-correct{background:rgba(34,197,94,0.13);color:var(--green);}
+.badge-wrong{background:rgba(244,63,94,0.13);color:var(--red);}
+.badge-ans{background:rgba(244,185,66,0.11);color:var(--gold);}
+.results-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+
+/* VIEW SCORE button area */
+.score-view-btn-wrap{margin-top:8px;display:flex;justify-content:center;}
+
+/* CONTACT */
+#page-contact{padding:90px 24px 60px;max-width:580px;margin:0 auto;}
+#page-contact.active{display:block;}
+.contact-title{font-size:1.9rem;font-weight:800;margin-bottom:7px;}
+.contact-sub{font-size:.88rem;color:var(--muted);font-family:var(--font-mono);margin-bottom:36px;}
+.contact-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:32px;}
+.form-group{margin-bottom:18px;}
+.form-label{display:block;font-size:.74rem;font-family:var(--font-mono);color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;}
+.form-input,.form-textarea{width:100%;padding:11px 15px;border-radius:9px;background:var(--surface);border:1.5px solid var(--border);color:var(--text);font-family:var(--font-head);font-size:.88rem;transition:border-color .2s,box-shadow .2s;outline:none;}
+.form-input:focus,.form-textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,110,247,0.13);}
+.form-textarea{resize:vertical;min-height:105px;}
+.contact-info{display:flex;flex-direction:column;gap:11px;margin-top:26px;}
+.info-row{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:9px;font-size:.82rem;font-family:var(--font-mono);color:var(--muted);}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;z-index:999;background:var(--green);color:#fff;font-family:var(--font-mono);font-size:.83rem;padding:11px 18px;border-radius:9px;box-shadow:0 8px 28px rgba(34,197,94,0.38);transform:translateY(80px);opacity:0;transition:transform .3s,opacity .3s;}
+.toast.show{transform:translateY(0);opacity:1;}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">⚡ QuizMind</div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="showPage('home')">Home</button>
+    <button class="nav-link" onclick="showPage('quiz')">Quiz</button>
+    <button class="nav-link" onclick="showPage('results')">Results</button>
+    <button class="nav-link" onclick="showPage('contact')">Contact</button>
+  </div>
+</nav>
+
+<!-- HOME PAGE -->
+<div id="page-home" class="page active">
+  <div class="home-badge">HTML &amp; CSS Knowledge Test</div>
+  <h1 class="home-title">Test Your<br><span>Web Dev Skills</span></h1>
+  <p class="home-sub">30-question bank · 5 random questions per session · Instant scoring · Full review</p>
+  <div class="home-stats">
+    <div class="stat-card"><div class="stat-num">30</div><div class="stat-label">Question Bank</div></div>
+    <div class="stat-card"><div class="stat-num">5</div><div class="stat-label">Per Session</div></div>
+    <div class="stat-card"><div class="stat-num">100%</div><div class="stat-label">Auto Scored</div></div>
+  </div>
+  <button class="btn-start" onclick="startQuiz()">🚀 Start Quiz Now</button>
+  <div class="home-features">
+    <div class="feat-chip"><span>🎲</span> Random every session</div>
+    <div class="feat-chip"><span>💡</span> Show / Hide answers</div>
+    <div class="feat-chip"><span>⬅️</span> Prev &amp; Next slider</div>
+    <div class="feat-chip"><span>📊</span> Detailed results</div>
+    <div class="feat-chip"><span>🏆</span> Score &amp; grade</div>
+  </div>
+</div>
+
+<!-- QUIZ PAGE -->
+<div id="page-quiz" class="page">
+  <div class="quiz-header">
+    <div class="quiz-title">📘 HTML &amp; CSS Quiz</div>
+    <div class="quiz-progress-wrap">
+      <div class="quiz-progress-label"><span>Progress</span><span id="progress-text">0 / 5</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+    <div class="question-counter" id="question-counter">Q 1 of 5</div>
+  </div>
+
+  <div class="dots-nav" id="dots-nav"></div>
+
+  <div class="slider-outer">
+    <div class="slider-track" id="slider-track"></div>
+  </div>
+
+  <div class="quiz-controls">
+    <div class="ctrl-left">
+      <button class="btn btn-outline" id="btn-prev" onclick="navigate(-1)">⬅ Previous</button>
+      <button class="btn btn-outline" id="btn-next" onclick="navigate(1)">Next ➡</button>
+    </div>
+    <div class="ctrl-right">
+      <button class="btn btn-gold" id="btn-toggle-ans" onclick="toggleAnswer()">💡 Show Answer</button>
+      <button class="btn btn-green" id="btn-submit" onclick="submitQuiz()">✅ Submit Quiz</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS PAGE -->
+<div id="page-results" class="page">
+  <h2 class="results-title">Quiz Complete! 🎉</h2>
+  <p class="results-sub" id="results-sub">Here's how you did</p>
+  <div class="score-ring-wrap">
+    <svg class="score-ring" viewBox="0 0 170 170">
+      <circle class="ring-bg" cx="85" cy="85" r="69"/>
+      <circle class="ring-fill" id="ring-fill" cx="85" cy="85" r="69" stroke-dasharray="433.54" stroke-dashoffset="433.54"/>
+    </svg>
+    <div class="ring-text">
+      <div class="ring-score" id="ring-score">0</div>
+      <div class="ring-label">/ 5 pts</div>
+    </div>
+  </div>
+  <div class="result-grade" id="result-grade"></div>
+  <div class="result-msg" id="result-msg"></div>
+  <div class="result-breakdown">
+    <div class="breakdown-card"><div class="breakdown-num" id="bd-correct" style="color:var(--green)">0</div><div class="breakdown-label">Correct</div></div>
+    <div class="breakdown-card"><div class="breakdown-num" id="bd-wrong" style="color:var(--red)">0</div><div class="breakdown-label">Wrong</div></div>
+    <div class="breakdown-card"><div class="breakdown-num" id="bd-pct" style="color:var(--accent)">0%</div><div class="breakdown-label">Score %</div></div>
+  </div>
+  <div class="score-view-btn-wrap">
+    <button class="btn btn-primary" onclick="scrollToReview()">📋 View Score Details</button>
+  </div>
+  <br>
+  <div class="review-list" id="review-list"></div>
+  <div class="results-actions">
+    <button class="btn btn-primary" onclick="startQuiz()">🔄 Try Again (New 5 Qs)</button>
+    <button class="btn btn-outline" onclick="showPage('home')">🏠 Home</button>
+    <button class="btn btn-gold" onclick="showPage('contact')">✉️ Contact</button>
+  </div>
+</div>
+
+<!-- CONTACT PAGE -->
+<div id="page-contact" class="page">
+  <h2 class="contact-title">Get In Touch</h2>
+  <p class="contact-sub">Questions, feedback, or suggestions? We'd love to hear from you.</p>
+  <div class="contact-card">
+    <div class="form-group">
+      <label class="form-label">Your Name</label>
+      <input class="form-input" type="text" id="c-name" placeholder="Enter your name">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email Address</label>
+      <input class="form-input" type="email" id="c-email" placeholder="your@email.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Subject</label>
+      <input class="form-input" type="text" id="c-subject" placeholder="Quiz feedback / Question suggestion">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Message</label>
+      <textarea class="form-textarea" id="c-message" placeholder="Write your message here..."></textarea>
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="submitContact()">📨 Send Message</button>
+    <div class="contact-info">
+      <div class="info-row"><span>📧</span> quizmind@htmlcss.dev</div>
+      <div class="info-row"><span>🌐</span> www.quizmind.dev</div>
+      <div class="info-row"><span>⏰</span> Response within 24 hours</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">✅ Message sent! We'll reply soon.</div>
+
+<script>
+// ============================================================
+// 30 HTML & CSS QUESTIONS BANK
+// ============================================================
+var QUESTIONS = [
+  { q:"What does HTML stand for?", opts:["Hyper Text Markup Language","High Text Machine Language","Hyper Tabular Markup Language","Hyperlink Text Markup Language"], ans:0, explain:"HTML = Hyper Text Markup Language, the standard language for web pages." },
+  { q:"Which HTML tag defines an internal style sheet?", opts:["<css>","<script>","<style>","<link>"], ans:2, explain:"<style> inside <head> is used to write internal CSS rules." },
+  { q:"Which CSS property changes the background color?", opts:["color","bgcolor","background-color","bg-color"], ans:2, explain:"background-color sets the background color of an element." },
+  { q:"Which HTML attribute provides alternate text for an image?", opts:["title","src","longdesc","alt"], ans:3, explain:"alt attribute gives alternate text when an image fails to display." },
+  { q:"Which CSS property controls text size?", opts:["text-size","font-style","font-size","text-style"], ans:2, explain:"font-size controls the size of text in CSS." },
+  { q:"How do you select an element with id 'header' in CSS?", opts:[".header",">header","#header","*header"], ans:2, explain:"#header uses the # id selector. Dot (.) is for classes." },
+  { q:"Which HTML element defines the document title?", opts:["<meta>","<head>","<title>","<header>"], ans:2, explain:"<title> sets the document title shown in the browser tab." },
+  { q:"Correct CSS syntax to make all <p> elements bold?", opts:["p {text-size:bold;}","p {font-weight:bold;}","p {bold:true;}","p {text-bold:on;}"], ans:1, explain:"font-weight: bold; is the correct CSS property for bold text." },
+  { q:"Which HTML tag creates a hyperlink?", opts:["<link>","<a>","<href>","<url>"], ans:1, explain:"<a> (anchor tag) creates hyperlinks using the href attribute." },
+  { q:"Which CSS property changes the font typeface?", opts:["font-weight","font-family","font-style","text-font"], ans:1, explain:"font-family specifies the font/typeface for text." },
+  { q:"Which CSS property adds space INSIDE an element's border?", opts:["margin","outline","border","padding"], ans:3, explain:"Padding adds space between content and border (inside). Margin is outside." },
+  { q:"Which HTML element creates a numbered (ordered) list?", opts:["<ul>","<dl>","<ol>","<list>"], ans:2, explain:"<ol> creates numbered lists. <ul> creates bulleted lists." },
+  { q:"How do you add a comment in CSS?", opts:["// comment","<!-- comment -->","/* comment */","# comment"], ans:2, explain:"CSS comments use the /* comment */ syntax." },
+  { q:"Which HTML attribute applies inline styles?", opts:["class","font","styles","style"], ans:3, explain:"style attribute applies CSS directly to an HTML element." },
+  { q:"Which CSS property makes text italic?", opts:["font-weight:italic","text-style:italic","font-style:italic","text-decoration:italic"], ans:2, explain:"font-style: italic; makes text italic." },
+  { q:"Which HTML tag embeds an image on a web page?", opts:["<picture>","<image>","<img>","<src>"], ans:2, explain:"<img> is the self-closing tag to embed images using src and alt." },
+  { q:"How do you select all elements with class='intro' in CSS?", opts:["intro","#intro",".intro","*intro"], ans:2, explain:".intro uses the dot (.) class selector." },
+  { q:"Which HTML tag defines a table row?", opts:["<td>","<th>","<table>","<tr>"], ans:3, explain:"<tr> defines a table row. <td> is a data cell, <th> is a header cell." },
+  { q:"What does CSS stand for?", opts:["Cascading Style Sheets","Creative Style Sheets","Computer Style Sheets","Colorful Style Sheets"], ans:0, explain:"CSS = Cascading Style Sheets, used to style HTML elements." },
+  { q:"Which CSS property controls space OUTSIDE an element?", opts:["spacing","margin","padding","border"], ans:1, explain:"margin controls space outside/between elements." },
+  { q:"Correct HTML to create a text input field?", opts:["<input type='textfield'>","<textinput>","<input type='text'>","<field>"], ans:2, explain:"<input type='text'> creates a single-line text input field." },
+  { q:"Which CSS property sets text color?", opts:["text-color","font-color","color","foreground"], ans:2, explain:"The color property sets the text/foreground color of elements." },
+  { q:"Which HTML tag inserts a line break?", opts:["<break>","<lb>","<br>","<hr>"], ans:2, explain:"<br> inserts a line break. <hr> inserts a horizontal rule." },
+  { q:"Which HTML element creates a bulleted list?", opts:["<ol>","<bl>","<dl>","<ul>"], ans:3, explain:"<ul> (unordered list) creates bullet-point lists using <li> items." },
+  { q:"Which CSS hides element but keeps its layout space?", opts:["display:none","hidden:true","opacity:0","visibility:hidden"], ans:3, explain:"visibility:hidden hides but keeps space. display:none removes from layout." },
+  { q:"Correct CSS to set a background image?", opts:["background-image: url('img.jpg');","background: 'img.jpg';","bg-img: url(img.jpg);","image: bg url('img.jpg');"], ans:0, explain:"background-image: url('path'); sets a CSS background image." },
+  { q:"Which HTML tag defines the largest heading?", opts:["<h6>","<heading>","<h1>","<head>"], ans:2, explain:"<h1> is the largest heading. Headings go from h1 (largest) to h6 (smallest)." },
+  { q:"Which CSS display value creates a flex container?", opts:["block","inline-flex","flex","grid"], ans:2, explain:"display: flex; creates a block-level flex container." },
+  { q:"Which HTML element inserts a horizontal line?", opts:["<br>","<line>","<hl>","<hr>"], ans:3, explain:"<hr> inserts a horizontal thematic break/line." },
+  { q:"Which CSS property aligns text horizontally?", opts:["text-align","align","vertical-align","font-align"], ans:0, explain:"text-align: center|left|right|justify; controls horizontal text alignment." }
+];
+
+// ============================================================
+// STATE
+// ============================================================
+var sessionQ = [];
+var current = 0;
+var userAnswers = [];
+var answerShown = [];
+var submitted = false;
+
+// ============================================================
+// PAGE ROUTING
+// ============================================================
+function showPage(id) {
+  var pages = document.querySelectorAll('.page');
+  for (var i = 0; i < pages.length; i++) pages[i].classList.remove('active');
+  var links = document.querySelectorAll('.nav-link');
+  for (var i = 0; i < links.length; i++) links[i].classList.remove('active');
+  document.getElementById('page-' + id).classList.add('active');
+  for (var i = 0; i < links.length; i++) {
+    if (links[i].textContent.trim().toLowerCase() === id) links[i].classList.add('active');
+  }
+  window.scrollTo(0, 0);
+}
+
+// ============================================================
+// QUIZ INIT
+// ============================================================
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+function startQuiz() {
+  sessionQ = shuffle(QUESTIONS).slice(0, 5);
+  userAnswers = [-1, -1, -1, -1, -1];
+  answerShown = [false, false, false, false, false];
+  submitted = false;
+  current = 0;
+  buildSlider();
+  updateDots();
+  updateProgress();
+  updateNavBtns();
+  resetAnswerBtn();
+  document.getElementById('btn-submit').disabled = false;
+  showPage('quiz');
+}
+
+function buildSlider() {
+  var track = document.getElementById('slider-track');
+  track.innerHTML = '';
+  var labels = ['A','B','C','D'];
+  for (var i = 0; i < sessionQ.length; i++) {
+    var slide = document.createElement('div');
+    slide.className = 'question-slide';
+    slide.id = 'slide-' + i;
+    var optHTML = '';
+    for (var j = 0; j < sessionQ[i].opts.length; j++) {
+      optHTML +=
+        '<button class="option-btn" id="opt-' + i + '-' + j + '" onclick="selectOption(' + i + ',' + j + ')">' +
+          '<span class="option-label">' + labels[j] + '</span>' +
+          '<span>' + sessionQ[i].opts[j] + '</span>' +
+        '</button>';
+    }
+    slide.innerHTML =
+      '<div class="q-number">Question ' + (i + 1) + ' of 5</div>' +
+      '<div class="q-text">' + sessionQ[i].q + '</div>' +
+      '<div class="options-grid" id="opts-' + i + '">' + optHTML + '</div>' +
+      '<div class="answer-box" id="answer-' + i + '">' +
+        '💡 <strong>Correct Answer:</strong> ' + labels[sessionQ[i].ans] +
+        ' — ' + sessionQ[i].opts[sessionQ[i].ans] +
+        '<br><span style="color:var(--muted);font-size:.78em;display:block;margin-top:5px;">' +
+        sessionQ[i].explain + '</span>' +
+      '</div>';
+    track.appendChild(slide);
+  }
+  track.style.transform = 'translateX(0%)';
+}
+
+// ============================================================
+// OPTION SELECTION
+// ============================================================
+function selectOption(qIdx, optIdx) {
+  if (submitted) return;
+  userAnswers[qIdx] = optIdx;
+  var opts = document.querySelectorAll('#opts-' + qIdx + ' .option-btn');
+  for (var j = 0; j < opts.length; j++) opts[j].classList.remove('selected');
+  opts[optIdx].classList.add('selected');
+  updateDots();
+  updateProgress();
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function navigate(dir) {
+  var next = current + dir;
+  if (next < 0 || next >= sessionQ.length) return;
+  current = next;
+  goToSlide(current);
+}
+
+function goToSlide(idx) {
+  current = idx;
+  document.getElementById('slider-track').style.transform = 'translateX(-' + (idx * 100) + '%)';
+  updateDots();
+  updateProgress();
+  updateNavBtns();
+  // Sync answer box & button
+  var ab = document.getElementById('answer-' + idx);
+  var btn = document.getElementById('btn-toggle-ans');
+  if (answerShown[idx]) {
+    ab.classList.add('visible');
+    btn.textContent = '🙈 Hide Answer';
+  } else {
+    ab.classList.remove('visible');
+    btn.textContent = '💡 Show Answer';
+  }
+}
+
+function updateDots() {
+  var nav = document.getElementById('dots-nav');
+  nav.innerHTML = '';
+  for (var i = 0; i < sessionQ.length; i++) {
+    var d = document.createElement('div');
+    d.className = 'dot';
+    if (i === current) d.classList.add('active');
+    if (submitted) {
+      d.classList.add(userAnswers[i] === sessionQ[i].ans ? 'correct-dot' : 'wrong-dot');
+    } else if (userAnswers[i] !== -1) {
+      d.classList.add('answered');
+    }
+    (function(idx) { d.onclick = function() { goToSlide(idx); }; })(i);
+    nav.appendChild(d);
+  }
+}
+
+function updateProgress() {
+  var answered = 0;
+  for (var i = 0; i < userAnswers.length; i++) if (userAnswers[i] !== -1) answered++;
+  var pct = (answered / sessionQ.length) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = answered + ' / ' + sessionQ.length;
+  document.getElementById('question-counter').textContent = 'Q ' + (current + 1) + ' of ' + sessionQ.length;
+}
+
+function updateNavBtns() {
+  var prev = document.getElementById('btn-prev');
+  var next = document.getElementById('btn-next');
+  prev.disabled = current === 0;
+  next.disabled = current === sessionQ.length - 1;
+}
+
+function resetAnswerBtn() {
+  document.getElementById('btn-toggle-ans').textContent = '💡 Show Answer';
+}
+
+// ============================================================
+// SHOW / HIDE ANSWER
+// ============================================================
+function toggleAnswer() {
+  answerShown[current] = !answerShown[current];
+  var ab = document.getElementById('answer-' + current);
+  var btn = document.getElementById('btn-toggle-ans');
+  if (answerShown[current]) {
+    ab.classList.add('visible');
+    btn.textContent = '🙈 Hide Answer';
+  } else {
+    ab.classList.remove('visible');
+    btn.textContent = '💡 Show Answer';
+  }
+}
+
+// ============================================================
+// SUBMIT QUIZ
+// ============================================================
+function submitQuiz() {
+  if (submitted) return;
+  var unanswered = 0;
+  for (var i = 0; i < userAnswers.length; i++) if (userAnswers[i] === -1) unanswered++;
+  if (unanswered > 0) {
+    var go = confirm(unanswered + ' question(s) unanswered. Submit anyway?');
+    if (!go) return;
+  }
+  submitted = true;
+  var labels = ['A','B','C','D'];
+  for (var i = 0; i < sessionQ.length; i++) {
+    var opts = document.querySelectorAll('#opts-' + i + ' .option-btn');
+    for (var j = 0; j < opts.length; j++) {
+      opts[j].disabled = true;
+      opts[j].classList.remove('selected');
+      if (j === sessionQ[i].ans) opts[j].classList.add('correct');
+      else if (j === userAnswers[i]) opts[j].classList.add('wrong');
+    }
+    document.getElementById('answer-' + i).classList.add('visible');
+    answerShown[i] = true;
+  }
+  document.getElementById('btn-submit').disabled = true;
+  document.getElementById('btn-toggle-ans').textContent = '💡 Show Answer';
+  updateDots();
+  buildResults();
+}
+
+// ============================================================
+// RESULTS
+// ============================================================
+function buildResults() {
+  var score = 0;
+  for (var i = 0; i < sessionQ.length; i++) if (userAnswers[i] === sessionQ[i].ans) score++;
+  var wrong = sessionQ.length - score;
+  var pct = Math.round((score / sessionQ.length) * 100);
+  var grade, msg, color;
+  if (pct === 100) { grade = '🏆 Perfect Score!'; msg = 'Outstanding! You nailed every question!'; color = 'var(--gold)'; }
+  else if (pct >= 80) { grade = '⭐ Excellent'; msg = 'Great work! You have solid HTML & CSS knowledge.'; color = 'var(--green)'; }
+  else if (pct >= 60) { grade = '👍 Good Job'; msg = 'Nice effort! A bit more practice and you\'ll be perfect.'; color = 'var(--accent)'; }
+  else if (pct >= 40) { grade = '📚 Keep Practicing'; msg = 'You\'re learning! Review the answers and try again.'; color = 'var(--gold)'; }
+  else { grade = '🔁 Don\'t Give Up'; msg = 'Every expert was once a beginner. Try again!'; color = 'var(--red)'; }
+
+  document.getElementById('result-grade').textContent = grade;
+  document.getElementById('result-grade').style.color = color;
+  document.getElementById('result-msg').textContent = msg;
+  document.getElementById('results-sub').textContent = 'You scored ' + score + ' out of 5';
+  document.getElementById('bd-correct').textContent = score;
+  document.getElementById('bd-wrong').textContent = wrong;
+  document.getElementById('bd-pct').textContent = pct + '%';
+  document.getElementById('ring-score').textContent = score;
+  document.getElementById('ring-score').style.color = color;
+
+  // Animate ring (circumference = 2π×69 ≈ 433.54)
+  var circumference = 433.54;
+  var offset = circumference - (pct / 100) * circumference;
+  var ring = document.getElementById('ring-fill');
+  ring.style.stroke = color;
+  ring.style.strokeDashoffset = circumference;
+  setTimeout(function() { ring.style.strokeDashoffset = offset; }, 120);
+
+  // Build review list
+  var labels = ['A','B','C','D'];
+  var html = '';
+  for (var i = 0; i < sessionQ.length; i++) {
+    var isCorrect = userAnswers[i] === sessionQ[i].ans;
+    var userLabel = userAnswers[i] >= 0 ? labels[userAnswers[i]] + ' — ' + sessionQ[i].opts[userAnswers[i]] : 'Not answered';
+    html += '<div class="review-item">' +
+      '<div class="review-q">Q' + (i + 1) + '. ' + sessionQ[i].q + '</div>' +
+      '<div class="review-row">' +
+        '<span class="badge ' + (isCorrect ? 'badge-correct' : 'badge-wrong') + '">' + (isCorrect ? '✓ Correct' : '✗ Wrong') + '</span>' +
+        '<span style="color:var(--muted);">Your answer: ' + userLabel + '</span>' +
+      '</div>';
+    if (!isCorrect) {
+      html += '<div class="review-row">' +
+        '<span class="badge badge-ans">✔ Correct:</span>' +
+        '<span style="color:var(--gold);">' + labels[sessionQ[i].ans] + ' — ' + sessionQ[i].opts[sessionQ[i].ans] + '</span>' +
+      '</div>';
+    }
+    html += '<div style="font-size:.75rem;color:var(--muted);font-family:var(--font-mono);margin-top:6px;line-height:1.5;">' + sessionQ[i].explain + '</div>';
+    html += '</div>';
+  }
+  document.getElementById('review-list').innerHTML = html;
+  showPage('results');
+}
+
+function scrollToReview() {
+  document.getElementById('review-list').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ============================================================
+// CONTACT
+// ============================================================
+function submitContact() {
+  var name = document.getElementById('c-name').value.trim();
+  var email = document.getElementById('c-email').value.trim();
+  var msg = document.getElementById('c-message').value.trim();
+  if (!name || !email || !msg) { alert('Please fill in Name, Email, and Message.'); return; }
+  var toast = document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(function() { toast.classList.remove('show'); }, 3200);
+  document.getElementById('c-name').value = '';
+  document.getElementById('c-email').value = '';
+  document.getElementById('c-subject').value = '';
+  document.getElementById('c-message').value = '';
+}
+
+// Init
+showPage('home');
+</script>
+</body>
+</html>
